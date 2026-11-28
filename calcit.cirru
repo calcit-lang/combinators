@@ -16,7 +16,7 @@
               if (fn? x) (x y) ([] x y)
               .fold xs (Ap x y) Ap
           :examples $ []
-          :schema $ quote $ Fn X Y (& Dynamic) (-> Dynamic) (:generics X Y)
+          :schema $ quote $ Fn X Y (& Dynamic) (-> Dynamic) (:generics X Y) (:open :reflect)
           :tests $ []
             %{} 'TestEntry (:name |identity)
               :code $ quote $ assert= 'x (Ap I 'x)
