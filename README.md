@@ -6,7 +6,7 @@ SKI 与 BCKW 组合子实验，使用正式 Calcit **0.58.1** 原生运行。
 
 本轮升级原生 CLI，保留组合子运行逻辑、符号应用、变参合同、原演示和定律。
 项目没有 npm runtime、JS 构建或前端，不为配对工具链引入 `package.json`、COS 或部署步骤。
-不发布模块 tag，不将现有高阶/符号边界当作已完全类型化。
+不发布模块 tag；当前仍有 13 处未解决的高阶函数与符号类型位置，不将这些边界当作已完全类型化。
 
 升级后使用 Calcit 0.58.1 运行下方命令。官方 `edit format` 检查 Snapshot 的规范写法。
 CI 使用 `analyze weak-types` 和 `config/weak-types-budget.json` 检查逐定义覆盖率及动态类型上限。
