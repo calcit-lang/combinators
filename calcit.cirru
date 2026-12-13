@@ -42,6 +42,7 @@
             -> $ Fn Y $ ->
               Fn Z $ -> Dynamic
             :generics X Y Z
+            :open :reflect
           :tests $ [] $ %{} 'TestEntry (:name |composition)
             :code $ quote $ do
               assert= 3 $ Ap B inc inc 1
@@ -61,6 +62,7 @@
             -> $ Fn Y $ ->
               Fn Z $ -> Dynamic
             :generics X Y Z
+            :open :reflect
         'I $ %{} 'CodeEntry (:doc |)
           :code $ quote $ def I
             fn (x) x
@@ -85,6 +87,7 @@
             -> $ Fn Y $ ->
               Fn Z $ -> Dynamic
             :generics X Y Z
+            :open :reflect
           :tests $ [] $ %{} 'TestEntry (:name |application)
             :code $ quote $ do
               assert=
@@ -102,6 +105,7 @@
           :schema $ quote $ Fn X
             -> $ Fn Y $ -> Dynamic
             :generics X Y
+            :open :reflect
         'Y $ %{} 'CodeEntry (:doc |)
           :code $ quote $ def Y
             fn (f)
@@ -113,6 +117,7 @@
           :schema $ quote $ Fn F
             -> $ Fn X $ -> Dynamic
             :generics F X
+            :open :reflect
           :tests $ [] $ %{} 'TestEntry (:name |fixed-point)
             :code $ quote $ let
                 factorial $ Y $ fn (recur-factorial)
@@ -132,7 +137,7 @@
               (&= x W) 'W
               true x
           :examples $ []
-          :schema $ quote $ Fn T (-> Dynamic) (:generics T)
+          :schema $ quote $ Fn T (-> Dynamic) (:generics T) (:open :reflect)
       :ns $ %{} 'NsEntry (:doc |)
         :code $ quote $ ns combinators.core
     'combinators.main $ %{} 'FileEntry
@@ -149,6 +154,7 @@
           :schema $ quote $ Fn X
             -> $ Fn Y $ -> Dynamic
             :generics X Y
+            :open :reflect
           :tests $ [] $ %{} 'TestEntry (:name |truth-table)
             :code $ quote $ do
               assert= :yes $ Ap c-and c-true c-true :yes :no
@@ -167,12 +173,12 @@
           :code $ quote $ def c-left
             fn (x) (Ap x c-true)
           :examples $ []
-          :schema $ quote $ Fn X (-> Dynamic) (:generics X)
+          :schema $ quote $ Fn X (-> Dynamic) (:generics X) (:open :reflect)
         'c-not $ %{} 'CodeEntry (:doc |)
           :code $ quote $ def c-not
             fn (x) (Ap x c-false c-true)
           :examples $ []
-          :schema $ quote $ Fn X (-> Dynamic) (:generics X)
+          :schema $ quote $ Fn X (-> Dynamic) (:generics X) (:open :reflect)
         'c-or $ %{} 'CodeEntry (:doc |)
           :code $ quote $ def c-or
             fn (x)
@@ -181,6 +187,7 @@
           :schema $ quote $ Fn X
             -> $ Fn Y $ -> Dynamic
             :generics X Y
+            :open :reflect
           :tests $ [] $ %{} 'TestEntry (:name |truth-table)
             :code $ quote $ do
               assert= :yes $ Ap c-or c-true c-true :yes :no
@@ -197,11 +204,12 @@
             -> $ Fn Y $ ->
               Fn Z $ -> Dynamic
             :generics X Y Z
+            :open :reflect
         'c-right $ %{} 'CodeEntry (:doc |)
           :code $ quote $ def c-right
             fn (x) (Ap x c-false)
           :examples $ []
-          :schema $ quote $ Fn X (-> Dynamic) (:generics X)
+          :schema $ quote $ Fn X (-> Dynamic) (:generics X) (:open :reflect)
           :tests $ [] $ %{} 'TestEntry (:name |pair-selection)
             :code $ quote $ assert= :right
               Ap c-right $ Ap c-pair :left :right
@@ -212,6 +220,7 @@
           :schema $ quote $ Fn X
             -> $ Fn Y $ -> Dynamic
             :generics X Y
+            :open :reflect
           :tests $ [] $ %{} 'TestEntry (:name |preserves-predecessor)
             :code $ quote $ do
               assert= :first $ Ap c-right $ Ap c-succ :first
@@ -244,7 +253,7 @@
             dbg $ Ap S K K W K
             , &unit
           :examples $ []
-          :schema $ quote $ Fn (-> Unit)
+          :schema $ quote $ Fn (-> Unit) (:open :reflect)
       :ns $ %{} 'NsEntry (:doc |)
         :code $ quote $ ns combinators.main
           :require $ combinators.core :refer $ S K I B C W Ap display-name
