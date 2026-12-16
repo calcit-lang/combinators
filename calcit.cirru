@@ -11,12 +11,20 @@
     'combinators.core $ %{} 'FileEntry
       :defs $ {}
         'Ap $ %{} 'CodeEntry (:doc |)
-          :code $ quote $ defn Ap (x y & xs)
+          :code $ quote $ defmacro Ap (x y & xs)
             if (empty? xs)
-              if (fn? x) (x y) ([] x y)
-              .fold xs (Ap x y) Ap
+              quasiquote $ let
+                  f# ~x
+                  arg# ~y
+                if (fn? f#) (f# arg#) ([] f# arg#)
+              .fold xs
+                quasiquote $ Ap ~x ~y
+                fn (acc next-arg)
+                  quasiquote $ Ap ~acc ~next-arg
           :examples $ []
-          :schema $ quote $ Fn X Y (& Dynamic) (-> Dynamic) (:generics X Y) (:open :reflect)
+          :schema $ quote $ Macro (Expr X) (Expr Y) (& Syntax)
+            -> $ Expr Dynamic
+            :generics X Y
           :tests $ []
             %{} 'TestEntry (:name |identity)
               :code $ quote $ assert= 'x (Ap I 'x)
