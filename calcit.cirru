@@ -35,7 +35,7 @@
                 let
                     nested $ [] ([] 'f 'a) 'b
                     symbolic-head $ fn (_input)
-                      hint-fn $ Fn Symbol $ -> Symbol
+                      fn-type $ Fn Symbol $ -> Symbol
                       , 'f
                   assert= nested $ Ap 'f 'a 'b
                   assert= nested $ Ap symbolic-head 'unused 'a 'b
