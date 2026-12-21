@@ -105,6 +105,10 @@
                 fn (a)
                   fn (b) (+ a b)
                 , inc 3
+        'Term $ %{} 'CodeEntry (:doc |)
+          :code $ quote $ defenum Term (:var Symbol) (:i) (:k) (:s) (:b) (:c) (:w) (:app Term Term)
+          :examples $ []
+          :schema $ quote EnumDef
         'W $ %{} 'CodeEntry (:doc |)
           :code $ quote $ def W
             fn (x)
@@ -133,6 +137,50 @@
                     if (< n 2) 1 $ * n $ recur-factorial (dec n)
               assert= 120 $ factorial 5
             :tags $ #{} :unit
+        'apply-terms $ %{} 'CodeEntry (:doc |)
+          :code $ quote $ defn apply-terms (head args)
+            .fold args head $ fn (acc arg) (Term :app acc arg)
+          :examples $ []
+          :schema $ quote $ Fn Term (List Term) (-> Term)
+        'b-fn $ %{} 'CodeEntry (:doc |)
+          :code $ quote $ defn b-fn (f)
+            fn (g)
+              fn (x)
+                f $ g x
+          :examples $ []
+          :schema $ quote $ Fn
+            Fn B $ -> C
+            -> $ Fn
+              Fn A $ -> B
+              -> $ Fn A $ -> C
+            :generics A B C
+          :tests $ [] $ %{} 'TestEntry (:name |typed-b-composition)
+            :code $ quote $ let
+                inc1 $ fn (x) (+ x 1)
+                dbl $ fn (x) (* x 2)
+                bf $ b-fn inc1
+                bfg $ bf dbl
+              assert= 11 $ bfg 5
+        'c-fn $ %{} 'CodeEntry (:doc |)
+          :code $ quote $ defn c-fn (f)
+            fn (y)
+              fn (x)
+                let
+                    fx $ f x
+                  fx y
+          :examples $ []
+          :schema $ quote $ Fn
+            Fn A $ -> $ Fn B (-> C)
+            -> $ Fn B $ ->
+              Fn A $ -> C
+            :generics A B C
+          :tests $ [] $ %{} 'TestEntry (:name |typed-c-flip)
+            :code $ quote $ let
+                sub $ fn (x)
+                  fn (y) (- x y)
+                cf $ c-fn sub
+                cf3 $ cf 3
+              assert= 7 $ cf3 10
         'display-name $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn display-name (x)
             cond
@@ -146,6 +194,146 @@
               true x
           :examples $ []
           :schema $ quote $ Fn T (-> Dynamic) (:generics T) (:open :reflect)
+        'format-term $ %{} 'CodeEntry (:doc |)
+          :code $ quote $ defn format-term (term)
+            match term
+              (:var sym) (to-string sym)
+              (:i) |I
+              (:k) |K
+              (:s) |S
+              (:b) |B
+              (:c) |C
+              (:w) |W
+              (:app f a)
+                str "|(" (format-term f) "| " (format-term a) "|)"
+          :examples $ []
+          :schema $ quote $ Fn Term (-> String)
+        'reduce-term $ %{} 'CodeEntry (:doc |)
+          :code $ quote $ defn reduce-term (term fuel)
+            if (<= fuel 0) term $ match (step-term term)
+              (:some next)
+                recur next $ - fuel 1
+              (:none) term
+          :examples $ []
+          :schema $ quote $ Fn Term Number (-> Term)
+          :tests $ [] $ %{} 'TestEntry (:name |symbolic-combinator-laws)
+            :code $ quote $ do
+              let
+                  vx $ Term :var 'x
+                  vy $ Term :var 'y
+                  vf $ Term :var 'f
+                  vg $ Term :var 'g
+                  skkx $ apply-terms (Term :s)
+                    [] (Term :k) (Term :k) vx
+                  bfgx $ apply-terms (Term :b) ([] vf vg vx)
+                  cfyx $ apply-terms (Term :c) ([] vf vy vx)
+                  wfx $ apply-terms (Term :w) ([] vf vx)
+                  sfgx $ apply-terms (Term :s) ([] vf vg vx)
+                assert= vx $ reduce-term skkx 16
+                assert= "|(f (g x))" $ format-term $ reduce-term bfgx 16
+                assert= "|((f x) y)" $ format-term $ reduce-term cfyx 16
+                assert= "|((f x) x)" $ format-term $ reduce-term wfx 16
+                assert= "|((f x) (g x))" $ format-term $ reduce-term sfgx 16
+        's-fn $ %{} 'CodeEntry (:doc |)
+          :code $ quote $ defn s-fn (f)
+            fn (g)
+              fn (x)
+                let
+                    fx $ f x
+                  fx $ g x
+          :examples $ []
+          :schema $ quote $ Fn
+            Fn A $ -> $ Fn B (-> C)
+            -> $ Fn
+              Fn A $ -> B
+              -> $ Fn A $ -> C
+            :generics A B C
+          :tests $ [] $ %{} 'TestEntry (:name |typed-s-laws)
+            :code $ quote $ do
+              let
+                  add $ fn (x)
+                    fn (y) (+ x y)
+                  dbl $ fn (x) (* x 2)
+                  s-add $ s-fn add
+                  s-add-dbl $ s-add dbl
+                  sk $ s-fn K
+                  skk $ sk K
+                assert= 15 $ s-add-dbl 5
+                assert= 42 $ skk 42
+        'step-term $ %{} 'CodeEntry (:doc |)
+          :code $ quote $ defn step-term (term)
+            match term
+              (:app f a)
+                let
+                    reduced $ match f
+                      (:i) (Some a)
+                      (:app f1 x)
+                        match f1
+                          (:k) (Some x)
+                          (:w)
+                            Some $ Term :app (Term :app x a) a
+                          (:app f2 g)
+                            match f2
+                              (:s)
+                                Some $ Term :app (Term :app g a) (Term :app x a)
+                              (:b)
+                                Some $ Term :app g $ Term :app x a
+                              (:c)
+                                Some $ Term :app (Term :app g a) x
+                              _ None
+                          _ None
+                      _ None
+                  match reduced
+                    (:some next) (Some next)
+                    (:none)
+                      match (step-term f)
+                        (:some f')
+                          Some $ Term :app f' a
+                        (:none)
+                          match (step-term a)
+                            (:some a')
+                              Some $ Term :app f a'
+                            (:none) None
+              _ None
+          :examples $ []
+          :schema $ quote $ Fn Term
+            -> $ Option Term
+        'w-fn $ %{} 'CodeEntry (:doc |)
+          :code $ quote $ defn w-fn (f)
+            fn (x)
+              let
+                  fx $ f x
+                fx x
+          :examples $ []
+          :schema $ quote $ Fn
+            Fn A $ -> $ Fn A (-> B)
+            -> $ Fn A $ -> B
+            :generics A B
+          :tests $ [] $ %{} 'TestEntry (:name |typed-w-duplicate)
+            :code $ quote $ let
+                add $ fn (x)
+                  fn (y) (+ x y)
+                wf $ w-fn add
+              assert= 14 $ wf 7
+        'y-fn $ %{} 'CodeEntry (:doc |)
+          :code $ quote $ defn y-fn (f)
+            fn (x)
+              let
+                  step $ f $ y-fn f
+                step x
+          :examples $ []
+          :schema $ quote $ Fn
+            Fn
+              Fn A $ -> B
+              -> $ Fn A $ -> B
+            -> $ Fn A $ -> B
+            :generics A B
+          :tests $ [] $ %{} 'TestEntry (:name |typed-y-factorial)
+            :code $ quote $ let
+                fact $ y-fn $ fn (self)
+                  fn (n)
+                    if (<= n 1) 1 $ * n $ self (- n 1)
+              assert= 120 $ fact 5
       :ns $ %{} 'NsEntry (:doc |)
         :code $ quote $ ns combinators.core
     'combinators.main $ %{} 'FileEntry

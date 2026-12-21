@@ -1,14 +1,18 @@
 # Toy Combinators
 
-SKI 与 BCKW 组合子实验，使用预发布 Calcit **0.62.0-alpha.5** 原生运行。
+SKI 与 BCKW 组合子实验，使用 Calcit **0.70.0** 原生运行。
 
 ## 对使用者的影响
 
-本轮升级原生 CLI，保留组合子运行逻辑、符号应用、变参合同、原演示和定律。
-项目没有 npm runtime、JS 构建或前端，不为配对工具链引入 `package.json`、COS 或部署步骤。
-当前仍有 13 处未解决的高阶函数与符号类型位置，已在 schema 中显式声明 `(:open :reflect)` 边界，不将这些边界当作已完全类型化。
+本模块现在提供两套零 `Dynamic` 的精确类型化入口，用于将“高阶函数组合”与“符号表达式规约”两个原本耦合在动态反射上的用途清晰拆分：
 
-升级后使用 Calcit 0.62.0-alpha.5 运行下方命令。官方 `edit format` 检查 Snapshot 的规范写法。
+- **类型化函数组合子**（`combinators.core/s-fn`、`b-fn`、`c-fn`、`w-fn`、`y-fn`，配合既有 `I`、`K`）：全部使用闭合泛型函数签名，不依赖 `fn?` 或 `Dynamic`。
+- **闭合符号 AST 与有界规约器**（`combinators.core/Term`、`apply-terms`、`step-term`、`reduce-term`、`format-term`）：使用 `defenum Term` 表示符号变量、组合子与应用节点，通过 `apply-terms` 替代变参宏、通过 `reduce-term` 按步数上限规约、通过 `format-term` 格式化，完全不引入 `Dynamic`。
+
+原有动态反射入口（`Ap`、`S`、`B`、`C`、`W`、`Y`、`display-name` 及 `combinators.main` 的 Church 演示与定律）完整保留以维持向后兼容；其中 13 处既有 `(:open :reflect)` 边界与 `config/weak-types-budget.json` 预算不放宽。
+项目没有 npm runtime、JS 构建或前端，不引入 `package.json`、COS 或部署步骤。
+
+升级后使用 Calcit 0.70.0 运行下方命令。官方 `edit format` 检查 Snapshot 的规范写法。
 CI 使用 `analyze weak-types` 和 `config/weak-types-budget.json` 检查逐定义覆盖率及动态类型上限。
 `Ap` 同时处理函数与符号，额外参数仍按原顺序左折叠；符号输入构造嵌套 List，不改写为普通函数调用。 0.52.0 要求此运行时函数判断显式标记为反射边界，因此仍会提示 `W_RUNTIME_TYPE_PREDICATE`；启用 `--deny-migration-warnings` 时该边界会阻断检查。
 `display-name` 对非已知组合子保留原值，因此仍是开放返回边界，不伪造 String 返回类型；目前 union 不能直接表达任意输入类型与 Symbol 的联合。已审查剩余高阶/符号边界：`Ap` 的任意函数结果与符号 List 可继续互相应用，无法在保持公开行为的同时穷举为有限 union；既有 I/K 泛型合同保持，不为计数添加最终仍含 Dynamic 的空壳 union。
@@ -28,7 +32,7 @@ calcit calcit.cirru test --require-match
 calcit calcit.cirru
 ```
 
-保留原完整 strict、两个命名空间的 22 个定义、动态方法零发现检查、十项定律与回归及五项演示。
+保留原完整 strict、原动态反射边界与新增的 10 个零 Dynamic 定义（总计 32 个用户定义）、动态方法零发现检查、16 项定律与回归及五项演示。
 本地和 CI 运行同一个逐定义预算检查，`data-dynamic` 的预算为零。`Y` 的覆盖率要求从无标注收紧为部分标注，其余逐定义预算不放宽。
 这些指标描述既有边界，不替代严格检查或证明所有高阶组合子完整类型化。
 
