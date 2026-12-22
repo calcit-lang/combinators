@@ -3,14 +3,12 @@
   :about "|Machine-generated snapshot. Do not edit directly — changes will be overwritten. Use `calcit query` to inspect and `calcit edit`/`calcit tree` to modify. Run `calcit docs agents --contract` before mutations; use `--full` for first orientation or changed contract digest. Manual edits must follow format and schema conventions, then run `calcit edit format`."
   :package |combinators
   :entries $ {} $ :default
-    {} (:description |) (:init-fn 'combinators.main/main!) (:mode :native) (:reload-fn 'combinators.main/reload!) (:target :native)
-      :feature-policy $ {}
+    {} (:init-fn 'combinators.main/main!) (:mode :native) (:reload-fn 'combinators.main/reload!) (:target :native)
       :modules $ []
-      :type-slots $ {}
   :files $ {}
     'combinators.core $ %{} 'FileEntry
       :defs $ {}
-        'Ap $ %{} 'CodeEntry (:doc |)
+        'Ap $ %{} 'CodeEntry
           :code $ quote $ defmacro Ap (x y & xs)
             if (empty? xs)
               quasiquote $ let
@@ -21,7 +19,6 @@
                 quasiquote $ Ap ~x ~y
                 fn (acc next-arg)
                   quasiquote $ Ap ~acc ~next-arg
-          :examples $ []
           :schema $ quote $ Macro (Expr X) (Expr Y) (& Syntax)
             -> $ Expr Dynamic
             :generics X Y
@@ -39,13 +36,12 @@
                       , 'f
                   assert= nested $ Ap 'f 'a 'b
                   assert= nested $ Ap symbolic-head 'unused 'a 'b
-        'B $ %{} 'CodeEntry (:doc |)
+        'B $ %{} 'CodeEntry
           :code $ quote $ def B
             fn (x)
               fn (y)
                 fn (z)
                   Ap x $ Ap y z
-          :examples $ []
           :schema $ quote $ Fn X
             -> $ Fn Y $ ->
               Fn Z $ -> Dynamic
@@ -60,37 +56,33 @@
               assert=
                 [] 'f $ [] 'g 'x
                 Ap B 'f 'g 'x
-        'C $ %{} 'CodeEntry (:doc |)
+        'C $ %{} 'CodeEntry
           :code $ quote $ def C
             fn (x)
               fn (y)
                 fn (z) (Ap x z y)
-          :examples $ []
           :schema $ quote $ Fn X
             -> $ Fn Y $ ->
               Fn Z $ -> Dynamic
             :generics X Y Z
             :open :reflect
-        'I $ %{} 'CodeEntry (:doc |)
+        'I $ %{} 'CodeEntry
           :code $ quote $ def I
             fn (x) x
-          :examples $ []
           :schema $ quote $ Fn T (-> T) (:generics T)
-        'K $ %{} 'CodeEntry (:doc |)
+        'K $ %{} 'CodeEntry
           :code $ quote $ def K
             fn (x)
               fn (y) x
-          :examples $ []
           :schema $ quote $ Fn T
             -> $ Fn U $ -> T
             :generics T U
-        'S $ %{} 'CodeEntry (:doc |)
+        'S $ %{} 'CodeEntry
           :code $ quote $ def S
             fn (f)
               fn (g)
                 fn (x)
                   Ap f x $ Ap g x
-          :examples $ []
           :schema $ quote $ Fn X
             -> $ Fn Y $ ->
               Fn Z $ -> Dynamic
@@ -105,27 +97,24 @@
                 fn (a)
                   fn (b) (+ a b)
                 , inc 3
-        'Term $ %{} 'CodeEntry (:doc |)
+        'Term $ %{} 'CodeEntry
           :code $ quote $ defenum Term (:var Symbol) (:i) (:k) (:s) (:b) (:c) (:w) (:app Term Term)
-          :examples $ []
           :schema $ quote EnumDef
-        'W $ %{} 'CodeEntry (:doc |)
+        'W $ %{} 'CodeEntry
           :code $ quote $ def W
             fn (x)
               fn (y) (Ap x y y)
-          :examples $ []
           :schema $ quote $ Fn X
             -> $ Fn Y $ -> Dynamic
             :generics X Y
             :open :reflect
-        'Y $ %{} 'CodeEntry (:doc |)
+        'Y $ %{} 'CodeEntry
           :code $ quote $ def Y
             fn (f)
               fn (x)
                 Ap
                   Ap f $ Y f
                   , x
-          :examples $ []
           :schema $ quote $ Fn F
             -> $ Fn X $ -> Dynamic
             :generics F X
@@ -137,17 +126,15 @@
                     if (< n 2) 1 $ * n $ recur-factorial (dec n)
               assert= 120 $ factorial 5
             :tags $ #{} :unit
-        'apply-terms $ %{} 'CodeEntry (:doc |)
+        'apply-terms $ %{} 'CodeEntry
           :code $ quote $ defn apply-terms (head args)
             .fold args head $ fn (acc arg) (Term :app acc arg)
-          :examples $ []
           :schema $ quote $ Fn Term (List Term) (-> Term)
-        'b-fn $ %{} 'CodeEntry (:doc |)
+        'b-fn $ %{} 'CodeEntry
           :code $ quote $ defn b-fn (f)
             fn (g)
               fn (x)
                 f $ g x
-          :examples $ []
           :schema $ quote $ Fn
             Fn B $ -> C
             -> $ Fn
@@ -161,14 +148,13 @@
                 bf $ b-fn inc1
                 bfg $ bf dbl
               assert= 11 $ bfg 5
-        'c-fn $ %{} 'CodeEntry (:doc |)
+        'c-fn $ %{} 'CodeEntry
           :code $ quote $ defn c-fn (f)
             fn (y)
               fn (x)
                 let
                     fx $ f x
                   fx y
-          :examples $ []
           :schema $ quote $ Fn
             Fn A $ -> $ Fn B (-> C)
             -> $ Fn B $ ->
@@ -181,7 +167,7 @@
                 cf $ c-fn sub
                 cf3 $ cf 3
               assert= 7 $ cf3 10
-        'display-name $ %{} 'CodeEntry (:doc |)
+        'display-name $ %{} 'CodeEntry
           :code $ quote $ defn display-name (x)
             cond
                 &= x S
@@ -192,9 +178,8 @@
               (&= x C) 'C
               (&= x W) 'W
               true x
-          :examples $ []
           :schema $ quote $ Fn T (-> Dynamic) (:generics T) (:open :reflect)
-        'format-term $ %{} 'CodeEntry (:doc |)
+        'format-term $ %{} 'CodeEntry
           :code $ quote $ defn format-term (term)
             match term
               (:var sym) (to-string sym)
@@ -206,15 +191,13 @@
               (:w) |W
               (:app f a)
                 str "|(" (format-term f) "| " (format-term a) "|)"
-          :examples $ []
           :schema $ quote $ Fn Term (-> String)
-        'reduce-term $ %{} 'CodeEntry (:doc |)
+        'reduce-term $ %{} 'CodeEntry
           :code $ quote $ defn reduce-term (term fuel)
             if (<= fuel 0) term $ match (step-term term)
               (:some next)
                 recur next $ - fuel 1
               (:none) term
-          :examples $ []
           :schema $ quote $ Fn Term Number (-> Term)
           :tests $ [] $ %{} 'TestEntry (:name |symbolic-combinator-laws)
             :code $ quote $ do
@@ -234,14 +217,13 @@
                 assert= "|((f x) y)" $ format-term $ reduce-term cfyx 16
                 assert= "|((f x) x)" $ format-term $ reduce-term wfx 16
                 assert= "|((f x) (g x))" $ format-term $ reduce-term sfgx 16
-        's-fn $ %{} 'CodeEntry (:doc |)
+        's-fn $ %{} 'CodeEntry
           :code $ quote $ defn s-fn (f)
             fn (g)
               fn (x)
                 let
                     fx $ f x
                   fx $ g x
-          :examples $ []
           :schema $ quote $ Fn
             Fn A $ -> $ Fn B (-> C)
             -> $ Fn
@@ -260,7 +242,7 @@
                   skk $ sk K
                 assert= 15 $ s-add-dbl 5
                 assert= 42 $ skk 42
-        'step-term $ %{} 'CodeEntry (:doc |)
+        'step-term $ %{} 'CodeEntry
           :code $ quote $ defn step-term (term)
             match term
               (:app f a)
@@ -295,16 +277,14 @@
                               Some $ Term :app f a'
                             (:none) None
               _ None
-          :examples $ []
           :schema $ quote $ Fn Term
             -> $ Option Term
-        'w-fn $ %{} 'CodeEntry (:doc |)
+        'w-fn $ %{} 'CodeEntry
           :code $ quote $ defn w-fn (f)
             fn (x)
               let
                   fx $ f x
                 fx x
-          :examples $ []
           :schema $ quote $ Fn
             Fn A $ -> $ Fn A (-> B)
             -> $ Fn A $ -> B
@@ -315,13 +295,12 @@
                   fn (y) (+ x y)
                 wf $ w-fn add
               assert= 14 $ wf 7
-        'y-fn $ %{} 'CodeEntry (:doc |)
+        'y-fn $ %{} 'CodeEntry
           :code $ quote $ defn y-fn (f)
             fn (x)
               let
                   step $ f $ y-fn f
                 step x
-          :examples $ []
           :schema $ quote $ Fn
             Fn
               Fn A $ -> B
@@ -334,19 +313,17 @@
                   fn (n)
                     if (<= n 1) 1 $ * n $ self (- n 1)
               assert= 120 $ fact 5
-      :ns $ %{} 'NsEntry (:doc |)
-        :code $ quote $ ns combinators.core
+      :ns $ %{} 'NsEntry $ :code
+        quote $ ns combinators.core
     'combinators.main $ %{} 'FileEntry
       :defs $ {}
-        'c-0 $ %{} 'CodeEntry (:doc |)
+        'c-0 $ %{} 'CodeEntry
           :code $ quote $ def c-0 I
-          :examples $ []
           :schema $ quote $ Fn T (-> T) (:generics T)
-        'c-and $ %{} 'CodeEntry (:doc |)
+        'c-and $ %{} 'CodeEntry
           :code $ quote $ def c-and
             fn (x)
               fn (y) (Ap x y c-false)
-          :examples $ []
           :schema $ quote $ Fn X
             -> $ Fn Y $ -> Dynamic
             :generics X Y
@@ -357,29 +334,25 @@
               assert= :no $ Ap c-and c-true c-false :yes :no
               assert= :no $ Ap c-and c-false c-true :yes :no
               assert= :no $ Ap c-and c-false c-false :yes :no
-        'c-false $ %{} 'CodeEntry (:doc |)
+        'c-false $ %{} 'CodeEntry
           :code $ quote $ def c-false
             fn (x)
               fn (y) y
-          :examples $ []
           :schema $ quote $ Fn T
             -> $ Fn U $ -> U
             :generics T U
-        'c-left $ %{} 'CodeEntry (:doc |)
+        'c-left $ %{} 'CodeEntry
           :code $ quote $ def c-left
             fn (x) (Ap x c-true)
-          :examples $ []
           :schema $ quote $ Fn X (-> Dynamic) (:generics X) (:open :reflect)
-        'c-not $ %{} 'CodeEntry (:doc |)
+        'c-not $ %{} 'CodeEntry
           :code $ quote $ def c-not
             fn (x) (Ap x c-false c-true)
-          :examples $ []
           :schema $ quote $ Fn X (-> Dynamic) (:generics X) (:open :reflect)
-        'c-or $ %{} 'CodeEntry (:doc |)
+        'c-or $ %{} 'CodeEntry
           :code $ quote $ def c-or
             fn (x)
               fn (y) (Ap x c-true y)
-          :examples $ []
           :schema $ quote $ Fn X
             -> $ Fn Y $ -> Dynamic
             :generics X Y
@@ -390,29 +363,26 @@
               assert= :yes $ Ap c-or c-true c-false :yes :no
               assert= :yes $ Ap c-or c-false c-true :yes :no
               assert= :no $ Ap c-or c-false c-false :yes :no
-        'c-pair $ %{} 'CodeEntry (:doc |)
+        'c-pair $ %{} 'CodeEntry
           :code $ quote $ def c-pair
             fn (x)
               fn (y)
                 fn (z) (Ap z x y)
-          :examples $ []
           :schema $ quote $ Fn X
             -> $ Fn Y $ ->
               Fn Z $ -> Dynamic
             :generics X Y Z
             :open :reflect
-        'c-right $ %{} 'CodeEntry (:doc |)
+        'c-right $ %{} 'CodeEntry
           :code $ quote $ def c-right
             fn (x) (Ap x c-false)
-          :examples $ []
           :schema $ quote $ Fn X (-> Dynamic) (:generics X) (:open :reflect)
           :tests $ [] $ %{} 'TestEntry (:name |pair-selection)
             :code $ quote $ assert= :right
               Ap c-right $ Ap c-pair :left :right
-        'c-succ $ %{} 'CodeEntry (:doc |)
+        'c-succ $ %{} 'CodeEntry
           :code $ quote $ def c-succ
             fn (x) (Ap c-pair c-false x)
-          :examples $ []
           :schema $ quote $ Fn X
             -> $ Fn Y $ -> Dynamic
             :generics X Y
@@ -424,23 +394,20 @@
               assert= :no $ Ap c-left (Ap c-succ :first) :yes :no
               assert= :first $ Ap c-right $ Ap c-right
                 Ap c-succ $ Ap c-succ :first
-        'c-true $ %{} 'CodeEntry (:doc |)
+        'c-true $ %{} 'CodeEntry
           :code $ quote $ def c-true
             fn (x)
               fn (y) x
-          :examples $ []
           :schema $ quote $ Fn T
             -> $ Fn U $ -> T
             :generics T U
-        'main! $ %{} 'CodeEntry (:doc |)
+        'main! $ %{} 'CodeEntry
           :code $ quote $ defn main! () (task!)
-          :examples $ []
           :schema $ quote $ Fn (-> Unit)
-        'reload! $ %{} 'CodeEntry (:doc |)
+        'reload! $ %{} 'CodeEntry
           :code $ quote $ defn reload! () (task!)
-          :examples $ []
           :schema $ quote $ Fn (-> Unit)
-        'task! $ %{} 'CodeEntry (:doc |)
+        'task! $ %{} 'CodeEntry
           :code $ quote $ defn task! ()
             dbg $ Ap I 'x
             dbg $ Ap S K K 'x
@@ -448,8 +415,7 @@
             dbg $ Ap S K W K
             dbg $ Ap S K K W K
             , &unit
-          :examples $ []
           :schema $ quote $ Fn (-> Unit) (:open :reflect)
-      :ns $ %{} 'NsEntry (:doc |)
-        :code $ quote $ ns combinators.main
-          :require $ combinators.core :refer $ S K I B C W Ap display-name
+      :ns $ %{} 'NsEntry $ :code
+        quote $ ns combinators.main $ :require
+          combinators.core :refer $ S K I B C W Ap display-name
