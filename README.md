@@ -1,5 +1,7 @@
 # Toy Combinators
 
+在线浏览源码：[Calcit Viewer](https://repo.calcit-lang.org/calcit-viewer/?repo=calcit-lang/combinators)。
+
 SKI 与 BCKW 组合子实验，使用 Calcit **0.70.0** 原生运行。
 
 ## 对使用者的影响
