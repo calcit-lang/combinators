@@ -44,7 +44,7 @@ calcit calcit.cirru
 ns demo.main $ :require $ combinators.core :refer (S K I B C W Ap)
 
 defn main! ()
-  hint-fn $ Fn $ -> Unit
+  fn-type $ Fn $ -> Unit
   echo $ I :a
 ```
 
