@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - master
+      - main
   pull_request: {}
 
 permissions:
@@ -14,7 +15,14 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  test:
+  check:
+    uses: calcit-lang/setup-calcit/.github/workflows/check-module.yml@v1.6.1
+    with:
+      entries: default
+      check-tests: true
+      check-docs: true
+
+  verify-gates:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
@@ -30,27 +38,16 @@ jobs:
       - name: Install Calcit modules
         run: caps --ci --strict
 
-      - name: Verify Snapshot and static gates
+      - name: Verify static gates and weak-types budget
         run: |
           set -euo pipefail
           test -f calcit.cirru
           test -f deps.cirru
           test ! -e compact.cirru
           test ! -e package.cirru
-          calcit calcit.cirru edit format
-          if ! git diff --exit-code --quiet -- calcit.cirru; then
-            echo '::error file=calcit.cirru::Snapshot is not canonical. Run calcit edit format and inspect definitions with calcit query def.'
-            exit 1
-          fi
-          calcit calcit.cirru --check-only --all-defs
           calcit calcit.cirru fix --workflow strict --verify --format json | jq -e '.data.workflow.status == "passed" and .diagnostics == []'
           bash scripts/check-weak-types.sh
           calcit calcit.cirru analyze weak-types --only deprecated-call --summary-only --format json | jq -e '.data.summary.calls == 0'
           calcit calcit.cirru analyze weak-types --only dynamic-method --summary-only --format json | jq -e '.data.summary.findings == 0'
           calcit calcit.cirru --check-only --ns combinators.core --ns combinators.main --summary-only --format json
-
-      - name: Run combinator laws
-        run: calcit calcit.cirru test --require-match
-
-      - name: Run example entry
-        run: calcit calcit.cirru
+          calcit calcit.cirru test --require-match
